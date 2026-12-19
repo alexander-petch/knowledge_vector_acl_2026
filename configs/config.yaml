@@ -1,5 +1,5 @@
 model:
-  model_id: ""
+  model_id: "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
   dtype: float16
   device_map: auto
 

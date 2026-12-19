@@ -3,8 +3,51 @@ from __future__ import annotations
 from typing import Any
 
 
-DEDUCTIVE_POSITIVE = ""
-DEDUCTIVE_NEGATIVE = ""
+DEDUCTIVE_POSITIVE = """You are given a paragraph of premises, followed by a statement. Perform deductive logical reasoning with propositional logic on the paragraph to determine the truth value of the statement.
+
+Here is the list of argument forms:
+- Modus Ponens
+- Modus Tollens
+- Hypothetical Syllogism
+- Disjunctive Syllogism
+- Reductio ad absurdum
+- Constructive Dilemma
+- Disjunction Elimination
+
+You must answer with either one of the 3 options:
+- TRUE: When the premises in the paragraph lead to the statement
+- FALSE: When the premises in the paragraph directly contradict the statement
+- UNCERTAIN: When the premises in the paragraph neither support nor contradict the statement
+
+Your answer should be short and clear, containing:
+1. Do not repeat paragraph content. Instead, give a brief logical reasoning process directly.
+2. Final answer: one of "TRUE", "FALSE", or "UNCERTAIN" (on a new line, quoted).
+
+Use only the information in the paragraph. Assume all premises are true.
+
+-----
+Paragraph: {paragraph}
+Statement: {statement}
+Answer:"""
+
+DEDUCTIVE_NEGATIVE = """You are given a paragraph of premises, followed by a statement. Determine the truth value of the statement based on the paragraph.
+
+You must answer with either one of the 3 options:
+- TRUE: When the premises in the paragraph lead to the statement
+- FALSE: When the premises in the paragraph directly contradict the statement
+- UNCERTAIN: When the premises in the paragraph neither support nor contradict the statement
+
+Your answer should be short and clear, containing:
+1. Do not repeat paragraph content.
+2. Final answer: one of "TRUE", "FALSE", or "UNCERTAIN" (on a new line, quoted).
+
+Use only the information in the paragraph. Assume all premises are true.
+
+-----
+Paragraph: {paragraph}
+Statement: {statement}
+Answer:"""
+
 INDUCTIVE_POSITIVE = ""
 INDUCTIVE_NEGATIVE = ""
 ABDUCTIVE_POSITIVE = ""
