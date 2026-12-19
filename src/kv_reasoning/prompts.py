@@ -48,8 +48,23 @@ Paragraph: {paragraph}
 Statement: {statement}
 Answer:"""
 
-INDUCTIVE_POSITIVE = ""
-INDUCTIVE_NEGATIVE = ""
+INDUCTIVE_POSITIVE = """You are a reasoning assistant capable of
+inductive generalization. Your task is to observe
+several specific facts and infer a general rule that
+could have produced them. Focus on finding a
+pattern that explains all examples and write the
+rule that satisfies the rule template and the given
+facts.
+Do not include ’_’ in generation.
+Fact: {FACT}
+Rule Template: {TEMPLATE}"""
+
+INDUCTIVE_NEGATIVE = """Generate a rule in the LAST line that
+satisfies the rule template and the given facts.
+Do not include ’_’ in generation.
+Fact: {FACT}
+Rule Template: {TEMPLATE}
+"""
 ABDUCTIVE_POSITIVE = ""
 ABDUCTIVE_NEGATIVE = ""
 
