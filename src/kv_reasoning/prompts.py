@@ -48,23 +48,15 @@ Paragraph: {paragraph}
 Statement: {statement}
 Answer:"""
 
-INDUCTIVE_POSITIVE = """You are a reasoning assistant capable of
-inductive generalization. Your task is to observe
-several specific facts and infer a general rule that
-could have produced them. Focus on finding a
-pattern that explains all examples and write the
-rule that satisfies the rule template and the given
-facts.
-Do not include ’_’ in generation.
-Fact: {FACT}
-Rule Template: {TEMPLATE}"""
+INDUCTIVE_POSITIVE = """You are a reasoning assistant capable of inductive generalization. Your task is to observe several specific facts and infer a general rule that could have produced them. Focus on finding a pattern that explains all examples and write the rule that satisfies the rule template and the given facts.
+Do not include '_' in generation.
+Fact: {fact}
+Rule Template: {template}"""
 
-INDUCTIVE_NEGATIVE = """Generate a rule in the LAST line that
-satisfies the rule template and the given facts.
-Do not include ’_’ in generation.
-Fact: {FACT}
-Rule Template: {TEMPLATE}
-"""
+INDUCTIVE_NEGATIVE = """Generate a rule in the LAST line that satisfies the rule template and the given facts.
+Do not include '_' in generation.
+Fact: {fact}
+Rule Template: {template}"""
 ABDUCTIVE_POSITIVE = ""
 ABDUCTIVE_NEGATIVE = ""
 
@@ -100,7 +92,15 @@ def format_prompt(record: dict[str, Any], task: str, variant: str) -> str:
                 "short fact 3.1",
                 "short fact 3.2",
             ]
-            facts = "\n".join(str(record.get(col, "")).strip() for col in fact_columns if str(record.get(col, "")).strip())
+            fact_lines = []
+            for col in fact_columns:
+                val = record.get(col)
+                if not val or str(val).strip().lower() == "nan":
+                    continue
+                text = str(val).strip()
+                if text:
+                    fact_lines.append(text) 
+            facts = "\n".join(fact_lines)
         return template.format(fact=facts, template=str(record.get("rule template", record.get("template", ""))))
 
     if task == "abductive":
