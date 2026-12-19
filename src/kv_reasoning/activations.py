@@ -5,6 +5,15 @@ import torch
 from .steering import _hidden_from_output, decoder_layers
 
 
+def _eos_token_ids(tokenizer) -> set[int]:
+    eos = tokenizer.eos_token_id
+    if eos is None:
+        return set()
+    if isinstance(eos, (list, tuple, set)):
+        return {int(x) for x in eos}
+    return {int(eos)}
+
+
 def generate_with_average_activations(
     model,
     tokenizer,
@@ -12,7 +21,7 @@ def generate_with_average_activations(
     layer_idx: int,
     max_new_tokens: int = 512,
 ) -> tuple[list[str], torch.Tensor]:
-    """Generation plus mean residual activation over generated-token steps."""
+    """Generation plus masked mean residual activation over real generated-token steps."""
 
     messages = [[{"role": "user", "content": prompt}] for prompt in prompts]
     inputs = tokenizer.apply_chat_template(
@@ -49,11 +58,29 @@ def generate_with_average_activations(
         handle.remove()
 
     prompt_width = inputs["input_ids"].shape[1]
-    decoded = [tokenizer.decode(row, skip_special_tokens=True) for row in outputs[:, prompt_width:]]
+    generated_ids = outputs[:, prompt_width:].cpu()
+    decoded = [tokenizer.decode(row, skip_special_tokens=True) for row in generated_ids]
 
+    hidden_size = model.config.hidden_size
     if not collected:
-        hidden_size = model.config.hidden_size
         return decoded, torch.zeros((len(prompts), hidden_size), dtype=torch.float32)
 
-    stacked = torch.stack(collected, dim=0)
-    return decoded, stacked.mean(dim=0)
+    stacked = torch.stack(collected, dim=0)  # [num_steps, batch, hidden]
+    eos_ids = _eos_token_ids(tokenizer)
+    num_steps = stacked.shape[0]
+
+    averaged = []
+    for idx, row in enumerate(generated_ids):
+        eos_index = None
+        if eos_ids:
+            for pos, tok in enumerate(row.tolist()):
+                if tok in eos_ids:
+                    eos_index = pos
+                    break
+        valid_steps = min(eos_index if eos_index is not None else len(row), num_steps)
+        if valid_steps > 0:
+            averaged.append(stacked[:valid_steps, idx].mean(dim=0))
+        else:
+            averaged.append(torch.zeros((hidden_size,), dtype=torch.float32))
+
+    return decoded, torch.stack(averaged, dim=0)
