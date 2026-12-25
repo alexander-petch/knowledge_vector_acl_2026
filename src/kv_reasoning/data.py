@@ -48,13 +48,24 @@ def get_label(record: dict[str, Any], task: str) -> str:
 
 def build_examples(records: list[dict[str, Any]], task: str, variant: str) -> list[dict[str, Any]]:
     examples = []
+    if task != "inductive":
+        for record in records:
+            examples.append(
+                {
+                    "prompt": format_prompt(record, task=task, variant=variant),
+                    "label": get_label(record, task),
+                    "record": record,
+                }
+            )
+        return examples
     for record in records:
-        examples.append(
-            {
-                "prompt": format_prompt(record, task=task, variant=variant),
-                "label": get_label(record, task),
-                "record": record,
-            }
-        )
+        for i in range(6):
+            examples.append(
+                {
+                    "prompt": format_prompt(record, task=task, variant=variant, inductive_permutation_index=i),
+                    "label": get_label(record, task),
+                    "record": record,
+                }
+            )
     return examples
 

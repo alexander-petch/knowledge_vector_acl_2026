@@ -33,7 +33,9 @@ def is_success(text: str, label: str, task: str, positive_threshold: float, nega
         return result["correct"] == 1
 
     score = inductive_meteor([text], [label])["meteor"]
-    threshold = positive_threshold if positive_side else negative_threshold
+    threshold = positive_threshold if positive_side else None
+    if not threshold:
+        return False
     return score >= threshold
 
 
@@ -58,7 +60,7 @@ def main() -> None:
     negative_acts = []
     kept = []
 
-    for start in tqdm(range(0, len(records), batch_size), desc="Extracting"):
+    for start in tqdm(range(0, len(positive), batch_size), desc="Extracting"):
         pos_batch = positive[start : start + batch_size]
         neg_batch = negative[start : start + batch_size]
 
@@ -95,6 +97,11 @@ def main() -> None:
                 positive_side=False,
             )
             if pos_ok and not neg_ok:
+                if args.task == "inductive":
+                    pos_score = inductive_meteor([pos_text], [pos_item["label"]])["meteor"]
+                    neg_score = inductive_meteor([neg_text], [neg_item["label"]])["meteor"]
+                    if pos_score - neg_score < args.inductive_negative_threshold:
+                        continue # if the difference of positive and negative scores is less than the threshold, skip
                 positive_acts.append(pos_avg[offset])
                 negative_acts.append(neg_avg[offset])
                 kept.append({"index": start + offset, "label": pos_item["label"]})

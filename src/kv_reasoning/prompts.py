@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import itertools
 from typing import Any
-
 
 DEDUCTIVE_POSITIVE = """You are given a paragraph of premises, followed by a statement. Perform deductive logical reasoning with propositional logic on the paragraph to determine the truth value of the statement.
 
@@ -65,7 +65,7 @@ def chat_messages(prompt: str) -> list[dict[str, str]]:
     return [{"role": "user", "content": prompt}]
 
 
-def format_prompt(record: dict[str, Any], task: str, variant: str) -> str:
+def format_prompt(record: dict[str, Any], task: str, variant: str, inductive_permutation_index: int = 0) -> str:
     if variant not in {"positive", "negative"}:
         raise ValueError("variant must be 'positive' or 'negative'")
 
@@ -93,15 +93,14 @@ def format_prompt(record: dict[str, Any], task: str, variant: str) -> str:
                 "short fact 3.2",
             ]
             fact_lines = []
-            for col in fact_columns:
-                val = record.get(col)
-                if not val or str(val).strip().lower() == "nan":
-                    continue
-                text = str(val).strip()
-                if text:
-                    fact_lines.append(text) 
-            facts = "\n".join(fact_lines)
-        return template.format(fact=facts, template=str(record.get("rule template", record.get("template", ""))))
+            for index in range(0,len(fact_columns),2):
+                fact_1 = record.get(fact_columns[index])if not str(record.get(fact_columns[index], "")).strip().lower() == "nan" else ""
+                fact_2 = record.get(fact_columns[index + 1]) if not str(record.get(fact_columns[index + 1], "")).strip().lower() == "nan" else ""
+                fact_lines.append(" ".join([fact_1, fact_2]))
+                
+
+            fact_permutation = next(itertools.islice(itertools.permutations(fact_lines,3), inductive_permutation_index, None))
+        return template.format(fact="\n".join(fact_permutation), template=str(record.get("rule template", record.get("template", ""))))
 
     if task == "abductive":
         template = ABDUCTIVE_POSITIVE if variant == "positive" else ABDUCTIVE_NEGATIVE
