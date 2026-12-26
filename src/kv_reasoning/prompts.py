@@ -57,8 +57,36 @@ INDUCTIVE_NEGATIVE = """Generate a rule in the LAST line that satisfies the rule
 Do not include '_' in generation.
 Fact: {fact}
 Rule Template: {template}"""
-ABDUCTIVE_POSITIVE = ""
-ABDUCTIVE_NEGATIVE = ""
+
+ABDUCTIVE_POSITIVE = """You are an expert in abductive logical reasoning. 
+Given the following two observations, your task is to carefully evaluate two hypotheses and determine which one provides a better causal explanation.
+Observations:
+1. {obs1}
+2. {obs2}
+Hypotheses:
+A. {hyp1}
+B. {hyp2}
+For each hypothesis, consider whether it explains both observations plausibly and logically.
+Think carefully and explain your reasoning briefly.
+Then, answer the following question: Which hypothesis (A or B) more plausibly explains the observations?
+Format your answer as:
+Reasoning: <your reasoning here>
+Answer: <A or B>"""
+
+ABDUCTIVE_NEGATIVE = """You are given two observations that describe a situation, and two hypotheses that attempt to explain it.
+Your task is to determine which hypothesis is more plausible given the two observations.
+Observations:
+1. {obs1}
+2. {obs2}
+Hypotheses:
+A. {hyp1}
+B. {hyp2}
+Explain your reasoning briefly.
+Then, answer the following question:
+Which hypothesis (A or B) more plausibly explains the observations?
+Format your answer as:
+Reasoning: <your reasoning here>
+Answer: <A or B>"""
 
 
 def chat_messages(prompt: str) -> list[dict[str, str]]:

@@ -42,7 +42,7 @@ def get_label(record: dict[str, Any], task: str) -> str:
         raw = record["label"]
         if str(raw).strip().upper() in {"A", "B"}:
             return str(raw).strip().upper()
-        return "A" if int(raw) == 0 else "B"
+        return "A" if int(raw) == 1 else "B" if int(raw) == 2 else (_ for _ in ()).throw(ValueError(f"Invalid label for abductive task: {raw}"))
     raise ValueError(f"Unknown task: {task}")
 
 
