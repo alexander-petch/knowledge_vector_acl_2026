@@ -20,7 +20,7 @@ module purge
 module load Python/3.11.3-GCCcore-12.3.0
 source /mnt/parscratch/users/$USER/kv_env_zen3/bin/activate
 
-cd ~/projects/kv_paper_replication
+cd ~/projects/kv_fork
 export HF_HOME=/mnt/parscratch/users/$USER/hf_cache
 export PYTHONNOUSERSITE=1
 export PYTHONPATH="$PWD/src"
@@ -42,6 +42,6 @@ for c in 0.0 "$coeff"; do
     --config "configs/${model}.yaml" \
     --task deductive \
     --data-path ~/projects/JustLogic/test_dataset.csv \
-    --vector "outputs/${model}_masked_vector.pt" \
+    --vector "outputs/${model}_ded_300ep_vector.pt" \
     --coeff "$c"
 done
