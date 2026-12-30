@@ -27,6 +27,11 @@ export PYTHONUNBUFFERED=1
 
 mkdir -p outputs
 
+SPLIT_DIR=~/projects/art_splits
+if [ ! -f "$SPLIT_DIR/train_4000.jsonl" ]; then
+  python scripts/split_art.py --output-dir "$SPLIT_DIR"
+fi
+
 echo "=== Step 1: Abductive smoke extraction ($model, limit=64) ==="
 python scripts/extract_activations.py \
   --config "configs/${model}.yaml" \
