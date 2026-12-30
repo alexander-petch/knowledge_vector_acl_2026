@@ -29,6 +29,12 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=None,
     )
+    parser.add_argument(
+        "--max-new-tokens",
+        type=int,
+        default=None,
+        help="Override for max_new_tokens from config, as token count can be affected depending on steering",
+    )
     parser.add_argument("--limit", type=int, default=None)
     return parser.parse_args()
 
@@ -53,6 +59,7 @@ def main() -> None:
     gen_cfg = cfg["generation"]
     batch_size = gen_cfg["batch_size"]
     steering_mode = args.steering_mode or gen_cfg["steering_mode"]
+    max_new_tokens = args.max_new_tokens or gen_cfg["max_new_tokens"]
 
     predictions = []
     labels = []
@@ -63,7 +70,7 @@ def main() -> None:
             model,
             tokenizer,
             [item["prompt"] for item in batch],
-            max_new_tokens=gen_cfg["max_new_tokens"],
+            max_new_tokens=max_new_tokens,
             steering_vector=vector,
             layer_idx=gen_cfg["layer_idx"],
             coeff=args.coeff,
@@ -78,7 +85,7 @@ def main() -> None:
 
     if all_token_counts:
         arr = np.array(all_token_counts, dtype=np.float64)
-        hit_limit = int((arr >= gen_cfg["max_new_tokens"]).sum())
+        hit_limit = int((arr >= max_new_tokens).sum())
         print(
             f"Output tokens: mean={arr.mean():.1f} median={np.median(arr):.1f} "
             f"p75={np.percentile(arr, 75):.1f} p90={np.percentile(arr, 90):.1f} "
