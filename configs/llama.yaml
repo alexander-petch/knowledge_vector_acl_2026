@@ -11,8 +11,8 @@ generation:
 
 training:
   seed: 7
-  probe_epochs: 10
-  refine_epochs: 10
+  probe_epochs: 300
+  refine_epochs: 300
   lr: 0.001
   lambda_com: 0.1
   lambda_sub: 0.01
